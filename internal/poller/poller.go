@@ -4,9 +4,11 @@ import (
 	"context"
 	"encoding/xml"
 	"fmt"
+	"html"
 	"io"
 	"log"
 	"net/http"
+	"regexp"
 	"strings"
 	"time"
 
@@ -149,9 +151,11 @@ func (p *Poller) pollSource(src store.Source, keywordUsers map[string][]int64) {
 		newPosts++
 
 		// Combine title and description for matching.
+		// Strip HTML from description for cleaner matching.
+		cleanDesc := stripHTML(item.Description)
 		searchText := item.Title
-		if item.Description != "" {
-			searchText += " " + item.Description
+		if cleanDesc != "" {
+			searchText += " " + cleanDesc
 		}
 
 		// Find keyword matches.
@@ -223,14 +227,14 @@ func (p *Poller) sendNotification(userID int64, src store.Source, item rssItem, 
 		keywordList[i] = escapeMarkdown(kw)
 	}
 
-	// Build content preview from description.
+	// Build content preview from description, stripped of HTML.
 	var preview string
-	if item.Description != "" {
-		desc := item.Description
-		if len([]rune(desc)) > 200 {
-			desc = string([]rune(desc)[:200]) + "..."
+	cleanDesc := stripHTML(item.Description)
+	if cleanDesc != "" {
+		if len([]rune(cleanDesc)) > 200 {
+			cleanDesc = string([]rune(cleanDesc)[:200]) + "..."
 		}
-		preview = desc
+		preview = cleanDesc
 	}
 
 	var msgText string
@@ -259,6 +263,22 @@ func (p *Poller) sendNotification(userID int64, src store.Source, item rssItem, 
 	} else {
 		log.Printf("[poller] notified user %d for keywords %v from %s", userID, keywords, sourceName)
 	}
+}
+
+// stripHTML removes HTML tags and decodes HTML entities from a string.
+var htmlTagRe = regexp.MustCompile(`<[^>]*>`)
+
+func stripHTML(s string) string {
+	if s == "" {
+		return ""
+	}
+	// Remove HTML tags.
+	clean := htmlTagRe.ReplaceAllString(s, "")
+	// Decode HTML entities.
+	clean = html.UnescapeString(clean)
+	// Collapse whitespace.
+	clean = strings.Join(strings.Fields(clean), " ")
+	return strings.TrimSpace(clean)
 }
 
 // escapeMarkdown escapes special Markdown characters for Telegram MarkdownV1.
