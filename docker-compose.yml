@@ -1,0 +1,15 @@
+services:
+  bot:
+    build: .
+    container_name: ldkeywords-bot
+    restart: unless-stopped
+    env_file:
+      - .env
+    volumes:
+      - bot-data:/app/data
+    environment:
+      - DB_PATH=/app/data/bot.db
+      - TZ=Asia/Shanghai
+
+volumes:
+  bot-data:
