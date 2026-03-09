@@ -3,6 +3,7 @@ package matcher
 import (
 	"strings"
 	"unicode"
+	"unicode/utf8"
 )
 
 // Match represents a keyword match result.
@@ -83,9 +84,9 @@ func containsKeyword(text, keyword string) bool {
 		}
 
 		// For non-CJK keywords, check word boundaries.
-		leftOK := absPos == 0 || !isWordChar(rune(text[absPos-1]))
+		leftOK := absPos == 0 || !isWordChar(prevRune(text, absPos))
 		rightEnd := absPos + len(keyword)
-		rightOK := rightEnd >= len(text) || !isWordChar(rune(text[rightEnd]))
+		rightOK := rightEnd >= len(text) || !isWordChar(nextRune(text, rightEnd))
 
 		if leftOK && rightOK {
 			return true
@@ -119,4 +120,18 @@ func isCJK(r rune) bool {
 // isWordChar checks if a rune is a word character (letter, digit, or underscore).
 func isWordChar(r rune) bool {
 	return unicode.IsLetter(r) || unicode.IsDigit(r) || r == '_'
+}
+
+// prevRune returns the rune immediately before byte index i in s.
+// If decode fails, returns utf8.RuneError.
+func prevRune(s string, i int) rune {
+	r, _ := utf8.DecodeLastRuneInString(s[:i])
+	return r
+}
+
+// nextRune returns the rune starting at byte index i in s.
+// If decode fails, returns utf8.RuneError.
+func nextRune(s string, i int) rune {
+	r, _ := utf8.DecodeRuneInString(s[i:])
+	return r
 }

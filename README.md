@@ -4,7 +4,7 @@
 
 ## 功能
 
-- 📡 RSS 轮询监控多个论坛（默认 LinuxDO + NodeSeek）
+- 📡 RSS 轮询监控多个论坛（通过环境变量或命令动态添加）
 - 🔑 用户自定义关键词订阅
 - 🔔 自动匹配推送，支持中英文关键词精准匹配
 - 🔗 附带原文链接，一键跳转
@@ -43,7 +43,7 @@ docker compose up -d
 
 1. 私聊 Bot，发送 `/start`
 2. 使用 `/subscribe VPS` 订阅关键词
-3. 当 LinuxDO 或 NodeSeek 出现匹配帖子时，Bot 会自动推送通知
+3. 当你添加的 RSS 源出现匹配帖子时，Bot 会自动推送通知
 
 ## 命令列表
 
@@ -73,7 +73,7 @@ docker compose up -d
 | `BOT_TOKEN` | Telegram Bot Token | 必填 |
 | `ADMIN_USER_IDS` | 管理员 ID（逗号分隔） | 必填 |
 | `POLL_INTERVAL` | 轮询间隔（秒） | `60` |
-| `RSS_SOURCES` | 默认 RSS 源（逗号分隔） | LinuxDO + NodeSeek |
+| `RSS_SOURCES` | 启动时预置 RSS 源（逗号分隔） | 空 |
 | `DB_PATH` | 数据库路径 | `data/bot.db` |
 
 ## 本地开发
