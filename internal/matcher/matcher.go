@@ -64,39 +64,10 @@ func (m *Matcher) FindMatches(text string, keywordUsers map[string][]int64) []Ma
 	return matches
 }
 
-// containsKeyword checks if text contains the keyword with word-boundary
-// awareness. For CJK characters, simple substring matching is used since
-// CJK text doesn't have word boundaries. For Latin text, it checks that
-// the match is not in the middle of a larger word.
+// containsKeyword checks if text contains the keyword by simple substring
+// matching. This applies to both CJK and Latin text.
 func containsKeyword(text, keyword string) bool {
-	idx := 0
-	for {
-		pos := strings.Index(text[idx:], keyword)
-		if pos == -1 {
-			return false
-		}
-		absPos := idx + pos
-
-		// Check if the keyword contains any CJK character.
-		// If so, substring match is sufficient.
-		if containsCJK(keyword) {
-			return true
-		}
-
-		// For non-CJK keywords, check word boundaries.
-		leftOK := absPos == 0 || !isWordChar(prevRune(text, absPos))
-		rightEnd := absPos + len(keyword)
-		rightOK := rightEnd >= len(text) || !isWordChar(nextRune(text, rightEnd))
-
-		if leftOK && rightOK {
-			return true
-		}
-
-		idx = absPos + 1
-		if idx >= len(text) {
-			return false
-		}
-	}
+	return strings.Contains(text, keyword)
 }
 
 // containsCJK checks if the string contains any CJK character.
@@ -117,9 +88,11 @@ func isCJK(r rune) bool {
 		unicode.Is(unicode.Katakana, r)
 }
 
-// isWordChar checks if a rune is a word character (letter, digit, or underscore).
+// isWordChar checks if a rune is a word character (letter or digit).
+// Underscore is treated as a separator so tokens like LAX_AN4_EB_CORONA
+// can match keyword "EB".
 func isWordChar(r rune) bool {
-	return unicode.IsLetter(r) || unicode.IsDigit(r) || r == '_'
+	return unicode.IsLetter(r) || unicode.IsDigit(r)
 }
 
 // prevRune returns the rune immediately before byte index i in s.
