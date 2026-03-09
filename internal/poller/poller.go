@@ -237,13 +237,26 @@ func (p *Poller) sendNotification(userID int64, src store.Source, item rssItem, 
 		preview = cleanDesc
 	}
 
+	// Parse publish time.
+	var timeStr string
+	if item.PubDate != "" {
+		if t, err := time.Parse(time.RFC1123, item.PubDate); err == nil {
+			timeStr = t.In(time.FixedZone("CST", 8*3600)).Format("01-02 15:04")
+		} else if t, err := time.Parse(time.RFC1123Z, item.PubDate); err == nil {
+			timeStr = t.In(time.FixedZone("CST", 8*3600)).Format("01-02 15:04")
+		}
+	}
+
 	var msgText string
-	msgText = fmt.Sprintf(
-		"*%s*\n"+
-			"_%s_ · 关键词: %s",
+	secondLine := fmt.Sprintf("_%s_", escapeMarkdown(sourceName))
+	if timeStr != "" {
+		secondLine += " · " + timeStr
+	}
+	secondLine += " · 关键词: " + strings.Join(keywordList, ", ")
+
+	msgText = fmt.Sprintf("*%s*\n%s",
 		escapeMarkdown(item.Title),
-		escapeMarkdown(sourceName),
-		strings.Join(keywordList, ", "),
+		secondLine,
 	)
 
 	if preview != "" {
