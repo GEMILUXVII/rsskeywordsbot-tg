@@ -1,4 +1,4 @@
-module github.com/ldkeywords/bot
+module keywordsbot
 
 go 1.24.0
 

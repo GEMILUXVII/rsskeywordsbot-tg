@@ -1,6 +1,6 @@
-# LDKeywords Bot
+# KeywordsBot
 
-论坛关键词订阅推送机器人 —— 监控 LinuxDO、NodeSeek 等论坛新帖，自动匹配关键词并推送到 Telegram。
+论坛关键词订阅推送机器人，监控 LinuxDO、NodeSeek 等论坛新帖，自动匹配关键词并推送到 Telegram。
 
 ## 功能
 
@@ -42,7 +42,7 @@ docker compose up -d
 ### 4. 使用
 
 1. 私聊 Bot，发送 `/start`
-2. 使用 `/subscribe VPS` 订阅关键词
+2. 使用 `/subscribe VPS` 订阅单个关键词，或使用 `/batchsubscribe` 批量订阅
 3. 当你添加的 RSS 源出现匹配帖子时，Bot 会自动推送通知
 
 ## 命令列表
@@ -52,12 +52,23 @@ docker compose up -d
 | `/start` | 欢迎信息 | 所有用户 |
 | `/help` | 帮助信息 | 所有用户 |
 | `/subscribe <关键词>` | 订阅关键词 | 所有用户 |
+| `/batchsubscribe <关键词列表>` | 批量订阅关键词，支持换行、逗号、分号分隔 | 所有用户 |
 | `/unsubscribe <关键词>` | 取消订阅 | 所有用户 |
+| `/batchunsubscribe <关键词列表>` | 批量取消订阅 | 所有用户 |
 | `/list` | 查看订阅列表 | 所有用户 |
-| `/sub` / `/unsub` | 快捷命令 | 所有用户 |
+| `/sub` / `/unsub` | 单个订阅/取消订阅快捷命令 | 所有用户 |
+| `/batchsub` / `/batchunsub` | 批量订阅/取消订阅快捷命令 | 所有用户 |
 | `/addsource <URL>` | 添加 RSS 源 | 管理员 |
 | `/removesource <ID>` | 移除 RSS 源 | 管理员 |
 | `/sources` | 查看 RSS 源列表 | 管理员 |
+
+批量订阅示例：
+
+```text
+/batchsubscribe dmit, netcup, corona
+```
+
+也可以发送命令后按提示粘贴多行关键词。
 
 ## 关键词匹配规则
 

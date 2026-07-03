@@ -14,8 +14,8 @@ import (
 
 	tgbotapi "github.com/go-telegram-bot-api/telegram-bot-api/v5"
 
-	"github.com/ldkeywords/bot/internal/matcher"
-	"github.com/ldkeywords/bot/internal/store"
+	"keywordsbot/internal/matcher"
+	"keywordsbot/internal/store"
 )
 
 // RSS feed structures.
@@ -189,7 +189,10 @@ func (p *Poller) fetchRSS(url string) (*rssFeed, error) {
 	if err != nil {
 		return nil, err
 	}
-	req.Header.Set("User-Agent", "LDKeywords-Bot/1.0")
+	req.Header.Set("User-Agent", "Mozilla/5.0 (compatible; KeywordsBot/1.0)")
+	req.Header.Set("Accept", "application/rss+xml, application/xml, text/xml;q=0.9, */*;q=0.8")
+	req.Header.Set("Accept-Language", "zh-CN,zh;q=0.9,en;q=0.8")
+	req.Header.Set("Cache-Control", "no-cache")
 
 	resp, err := p.client.Do(req)
 	if err != nil {
@@ -198,6 +201,11 @@ func (p *Poller) fetchRSS(url string) (*rssFeed, error) {
 	defer resp.Body.Close()
 
 	if resp.StatusCode != http.StatusOK {
+		body, _ := io.ReadAll(io.LimitReader(resp.Body, 512))
+		detail := truncateRunes(stripHTML(string(body)), 160)
+		if detail != "" {
+			return nil, fmt.Errorf("HTTP %d: %s", resp.StatusCode, detail)
+		}
 		return nil, fmt.Errorf("HTTP %d", resp.StatusCode)
 	}
 
@@ -292,6 +300,15 @@ func stripHTML(s string) string {
 	// Collapse whitespace.
 	clean = strings.Join(strings.Fields(clean), " ")
 	return strings.TrimSpace(clean)
+}
+
+func truncateRunes(s string, limit int) string {
+	s = strings.TrimSpace(s)
+	runes := []rune(s)
+	if len(runes) <= limit {
+		return s
+	}
+	return string(runes[:limit]) + "..."
 }
 
 // escapeMarkdown escapes special Markdown characters for Telegram MarkdownV1.
